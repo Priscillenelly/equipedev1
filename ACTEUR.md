@@ -1,6 +1,6 @@
 | ACTEUR | TYPE | OBJECTIF | PHRASE|
 | :--- | :---: | ---: |---: |
-| RESPONSABLE DU SUPPORT| Acteur principal | Recevoir, gérer et suivre les demandes d'assistance des utilisateurs| Réception de la demande, analyse du problème, affectation au technicien, suivi de l'intervention, validation et clôture du dossier|
+| RESPONSABLE DU SUPPORT| Acteur principal | Recevoir, gérer et suivre les demandes d'assistance des utilisateurs|Moi je veux voir tous les tickets, savoir qui fait quoi, et pouvoir affecter un ticket à un technicien quand personne ne le prend|
 | TECHNICIEN| Acteur principal| Diagnostiquer et résoudre les problèmes techniques signalés.| Quand je n'arrive pas à régler un problème, je le passe au N2. |
 | CHEF D AGENCE| Acteur principal | Superviser les activités de son agence et assurer le suivi des dossiers.|Le problème, c'est qu'on ferme mes tickets alors que ça ne marche toujours pas. Je veux pouvoir rouvrir. |
 | MANAGEUR COMMERCIALE| Acteur principal | Développer les activités commerciales, suivre les clients et gérer les opportunités de vente. | C'est moi qui dois valider tout ce que demande mon équipe.|
