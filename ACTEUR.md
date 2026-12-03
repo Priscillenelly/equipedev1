@@ -12,7 +12,7 @@
 2. Intelligence artificielle : reportée pour limiter la complexité du projet.
 3. Paiement en ligne : exclu car non indispensable au fonctionnement initial.
 4. Notifications SMS et WhatsApp : reportées pour éviter les coûts des services externes.
-5. *Mode hors connexion : reporté car la première version nécessite une connexion Internet.
+5. Mode hors connexion : reporté car la première version nécessite une connexion Internet.
 6. Statistiques avancées : reportées pour une future version.
 7. Intégration avec des logiciels externes : reportée pour simplifier le développement initial.
 8. Support multilingue : seule la langue française sera disponible dans la première version.
