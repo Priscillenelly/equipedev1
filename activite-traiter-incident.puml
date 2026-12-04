@@ -1,0 +1,115 @@
+@startuml
+title Traiter un incident, de la déclaration à la clôture
+
+' Atelier 4 - Portail ITSM SLD
+' Chaque décision renvoie à une règle de gestion (RG-xx) ou à un scénario de UC01.
+' Hypothèses de modélisation (voir le README) :
+'   - clôture automatique : 3 jours ouvrés sans confirmation du collaborateur
+'   - réouverture : possible pendant 5 jours ouvrés après la clôture
+
+|Collaborateur|
+|Portail|
+|Responsable du support|
+|Technicien N1|
+|Technicien N2|
+|Prestataire d'impression|
+
+|Collaborateur|
+start
+:Déclarer l'incident;
+
+|Portail|
+:Authentifier le collaborateur auprès de l'annuaire;
+note right
+  UC01 étape 2, RG-01
+end note
+
+if (Authentification réussie ?) then (réussie)
+else (échec)
+  :Refuser l'accès;
+  note right
+    UC01 exception E1
+  end note
+  stop
+endif
+
+repeat
+  |Collaborateur|
+  :Saisir la catégorie, la description,
+  l'impact et l'urgence;
+  |Portail|
+  :Vérifier les informations obligatoires
+  et les pièces jointes;
+  note right
+    UC01 étapes 3 et 4, alternatif A2, RG-08
+  end note
+repeat while (Saisie incomplète ou pièce jointe refusée ?) is (à corriger) not (conforme)
+
+|Portail|
+:Calculer la priorité selon l'impact et l'urgence;
+note right
+  RG-03, RG-04
+end note
+:Enregistrer le ticket au statut « Nouveau »;
+note right
+  UC01 étape 6, RG-02, RG-11
+end note
+
+fork
+  :Notifier le collaborateur;
+fork again
+  :Notifier l'équipe N1;
+end fork
+
+if (Délai de prise en charge dépassé ?) then (délai dépassé)
+  :Alerter le responsable du support;
+  note right
+    Événement temporel, RG-12
+  end note
+  |Responsable du support|
+  :Affecter le ticket à un technicien N1;
+else (dans le délai)
+endif
+
+repeat
+  |Technicien N1|
+  :Prendre en charge le ticket;
+  :Diagnostiquer l'incident;
+
+  switch (Résultat du diagnostic ?)
+  case (résolu au niveau 1)
+    :Résoudre l'incident;
+  case (imprimante)
+    :Transmettre l'incident au prestataire;
+    |Prestataire d'impression|
+    :Réparer l'imprimante;
+  case (autre panne)
+    :Escalader le ticket vers le N2;
+    |Technicien N2|
+    :Résoudre l'incident;
+  endswitch
+
+  |Portail|
+  :Passer le ticket au statut « Résolu »;
+  :Notifier le collaborateur de la résolution;
+  note right
+    RG-11
+  end note
+
+  if (Confirmation reçue sous 3 jours ouvrés ?) then (confirmée)
+    |Collaborateur|
+    :Confirmer la résolution;
+    |Portail|
+    :Clôturer le ticket;
+  else (sans réponse)
+    :Clôturer automatiquement le ticket;
+  endif
+
+  |Collaborateur|
+  backward :Demander la réouverture du ticket;
+repeat while (Problème persistant ?) is (réouverture demandée sous 5 jours ouvrés) not (problème résolu)
+
+|Portail|
+:Archiver le ticket;
+stop
+@enduml
