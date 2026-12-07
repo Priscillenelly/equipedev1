@@ -1,7 +1,4 @@
--- ATELIER 8 - Tests des contraintes du portail ITSM SLD
--- A lancer APRES schema.sql dans une base PostgreSQL vide.
--- Chaque sous-bloc capture l'erreur attendue : les tests continuent
--- et affichent OK si PostgreSQL refuse la donnée incorrecte.
+
 
 DO $$
 DECLARE
