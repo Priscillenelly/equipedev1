@@ -1,0 +1,147 @@
+@startuml
+skinparam classAttributeIconSize 0
+
+' ===== Énumérations =====
+enum Statut {
+  NOUVEAU
+  EN_COURS
+  RESOLU
+  CLOTURE
+}
+enum Priorite {
+  P1
+  P2
+  P3
+  P4
+}
+enum Impact {
+  INDIVIDUEL
+  SERVICE
+  AGENCE
+}
+enum Urgence {
+  NORMALE
+  HAUTE
+}
+enum Role {
+  COLLABORATEUR
+  MANAGER
+  TECHNICIEN
+  RESPONSABLE_SUPPORT
+  DSI
+}
+enum TypeTicket {
+  INCIDENT
+  DEMANDE
+}
+enum Decision {
+  APPROUVEE
+  REFUSEE
+}
+enum ValidationRequise {
+  AUCUNE
+  MANAGER
+  MANAGER_PUIS_DSI
+}
+
+' ===== Classes =====
+abstract class Ticket {
+  - numero : Integer
+  - description : String
+  - dateCreation : DateTime
+  - impact : Impact
+  - urgence : Urgence
+  - priorite : Priorite
+  - statut : Statut = NOUVEAU
+  + calculerPriorite() : Priorite
+  + modifierPriorite(priorite : Priorite)
+  + escalader()
+  + resoudre()
+  + cloturer()
+  + rouvrir()
+}
+
+class Incident {
+  - symptome : String
+}
+
+class Demande {
+  - justification : String
+  + valider()
+}
+
+class Utilisateur {
+  - nom : String
+  - email : String
+  - role : Role
+}
+
+class Technicien
+
+class Equipe {
+  - nom : String
+}
+
+class ServiceCatalogue {
+  - categorie : String
+  - libelle : String
+  - type : TypeTicket
+  - validationRequise : ValidationRequise
+}
+
+class PieceJointe {
+  - nomFichier : String
+  - format : String
+  - tailleKo : Integer
+}
+
+class HistoriqueStatut {
+  - ancien : Statut
+  - nouveau : Statut
+  - date : DateTime
+}
+
+class Validation {
+  - decision : Decision
+  - motif : String
+  - dateDecision : DateTime
+}
+
+' ===== Généralisations =====
+Ticket <|-- Incident
+Ticket <|-- Demande
+Utilisateur <|-- Technicien
+
+' ===== Associations =====
+' RG-02 : une catégorie du catalogue par ticket
+Ticket "*" --> "1" ServiceCatalogue : appartient à >
+' demandeur
+Ticket "*" --> "1" Utilisateur : est déclaré par >
+' technicien affecté (absent à la création)
+Ticket "*" --> "0..1" Technicien : est traité par >
+' RG-05, RG-06 : le manager du demandeur valide
+Utilisateur "*" --> "0..1" Utilisateur : a pour manager >
+' RG-10 : suppléant du manager
+Utilisateur "*" --> "0..1" Utilisateur : a pour suppléant >
+' Pièce 3 : colonne « Traité par » (N1, N2 applications, N2 systèmes et réseaux)
+ServiceCatalogue "*" --> "1" Equipe : est traité par >
+Technicien "*" -- "*" ServiceCatalogue : compétences
+' Audit du DSI : qui a changé le statut
+HistoriqueStatut "*" --> "1" Utilisateur : effectué par >
+
+' ===== Agrégation =====
+Equipe o-- Technicien
+
+' ===== Compositions =====
+' RG-08 : au plus 3 pièces jointes
+Ticket "1" *-- "0..3" PieceJointe
+' RG-11, audit : historique dès la création
+Ticket "1" *-- "1..*" HistoriqueStatut
+
+' ===== Classe d'association =====
+' RG-05 : manager puis DSI (2) ; RG-06 : manager (1) ; RG-07 : aucune (0)
+' RG-09 : motif en cas de refus
+Demande "*" -- "0..2" Utilisateur : validée par >
+(Demande, Utilisateur) .. Validation
+
+@enduml
