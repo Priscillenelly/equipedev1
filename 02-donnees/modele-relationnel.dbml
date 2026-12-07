@@ -1,0 +1,173 @@
+// Portail ITSM SLD - modèle relationnel (Atelier 7)
+// Source : 02-donnees/diagramme-classes.puml
+// Conventions : clé primaire technique "id" partout, clés étrangères nommées <rôle>_id.
+// Héritage : voir 02-donnees/tracabilite.md (Ticket = une seule table, Technicien = table mère + table fille).
+
+// ===== Énumérations (une par énumération UML) =====
+Enum statut_ticket {
+  NOUVEAU
+  EN_COURS
+  RESOLU
+  CLOTURE
+}
+
+Enum priorite_ticket {
+  P1
+  P2
+  P3
+  P4
+}
+
+Enum impact_ticket {
+  INDIVIDUEL
+  SERVICE
+  AGENCE
+}
+
+Enum urgence_ticket {
+  NORMALE
+  HAUTE
+}
+
+Enum role_utilisateur {
+  COLLABORATEUR
+  MANAGER
+  TECHNICIEN
+  RESPONSABLE_SUPPORT
+  DSI
+}
+
+Enum type_ticket {
+  INCIDENT
+  DEMANDE
+}
+
+Enum decision_validation {
+  APPROUVEE
+  REFUSEE
+}
+
+Enum validation_requise {
+  AUCUNE
+  MANAGER
+  MANAGER_PUIS_DSI
+}
+
+// ===== Tables =====
+
+Table utilisateur {
+  id integer [pk, increment]
+  nom varchar(100) [not null]
+  email varchar(150) [not null, unique]
+  role role_utilisateur [not null]
+  manager_id integer [note: 'RG-05, RG-06 : manager du demandeur (0..1)']
+  suppleant_id integer [note: 'RG-10 : suppléant du manager (0..1)']
+}
+
+Table equipe {
+  id integer [pk, increment]
+  nom varchar(100) [not null]
+}
+
+// Table fille de utilisateur (stratégie 3) : id est à la fois clé primaire et clé étrangère
+Table technicien {
+  id integer [pk]
+  equipe_id integer [note: 'Agrégation : un technicien survit à la dissolution de son équipe']
+}
+
+Table service_catalogue {
+  id integer [pk, increment]
+  categorie varchar(100) [not null]
+  libelle varchar(150) [not null]
+  type type_ticket [not null]
+  validation_requise validation_requise [not null]
+  equipe_id integer [not null, note: 'Colonne « Traité par » du catalogue']
+}
+
+// Table d'association N-N Technicien / ServiceCatalogue (règle 2)
+Table competence {
+  technicien_id integer [not null]
+  service_id integer [not null]
+
+  indexes {
+    (technicien_id, service_id) [pk]
+  }
+}
+
+// Stratégie 1 : Ticket, Incident et Demande dans une seule table
+Table ticket {
+  id integer [pk, increment]
+  numero integer [not null, unique, note: 'RG-11 : numéro unique montré aux utilisateurs']
+  type type_ticket [not null, note: 'Discriminant : INCIDENT ou DEMANDE (RG-02)']
+  description text [not null]
+  date_creation timestamp [not null, default: `now()`]
+  impact impact_ticket [not null]
+  urgence urgence_ticket [not null]
+  priorite priorite_ticket [not null]
+  statut statut_ticket [not null, default: 'NOUVEAU']
+  symptome text [note: 'Propre à Incident : NULL pour une demande']
+  justification text [note: 'Propre à Demande : NULL pour un incident']
+  service_id integer [not null]
+  demandeur_id integer [not null]
+  technicien_affecte_id integer [note: 'NULL tant que le ticket n\'est pas affecté (0..1)']
+}
+
+// Composition : Ticket 1 ◆ 0..3 PieceJointe
+Table piece_jointe {
+  id integer [pk, increment]
+  ticket_id integer [not null]
+  nom_fichier varchar(255) [not null]
+  format varchar(20) [not null]
+  taille_ko integer [not null]
+}
+
+// Composition : Ticket 1 ◆ 1..* HistoriqueStatut (exigence d'audit du DSI)
+Table historique_statut {
+  id integer [pk, increment]
+  ticket_id integer [not null]
+  ancien_statut statut_ticket [note: 'NULL pour le premier changement (création du ticket)']
+  nouveau_statut statut_ticket [not null]
+  date_changement timestamp [not null, default: `now()`]
+  auteur_id integer [not null, note: 'Qui a changé le statut (audit du DSI)']
+}
+
+// Classe d'association Validation entre Demande et Utilisateur (règle 3)
+Table validation {
+  id integer [pk, increment]
+  demande_id integer [not null]
+  validateur_id integer [not null]
+  decision decision_validation [not null]
+  motif text [note: 'RG-09 : obligatoire en cas de refus (contrainte à l\'atelier 8)']
+  date_decision timestamp [not null, default: `now()`]
+
+  indexes {
+    (demande_id, validateur_id) [unique]
+  }
+}
+
+// ===== Relations =====
+
+// Généralisation Utilisateur <|-- Technicien : la ligne fille disparaît avec la ligne mère
+Ref: technicien.id > utilisateur.id [delete: cascade]
+
+// Associations 1-N : la clé étrangère va du côté de l'étoile (règle 1)
+Ref: utilisateur.manager_id > utilisateur.id [delete: set null]
+Ref: utilisateur.suppleant_id > utilisateur.id [delete: set null]
+Ref: technicien.equipe_id > equipe.id [delete: set null]
+Ref: service_catalogue.equipe_id > equipe.id [delete: restrict]
+Ref: ticket.service_id > service_catalogue.id [delete: restrict]
+Ref: ticket.demandeur_id > utilisateur.id [delete: restrict]
+Ref: ticket.technicien_affecte_id > technicien.id [delete: set null]
+Ref: historique_statut.auteur_id > utilisateur.id [delete: restrict]
+
+// Table d'association N-N (règle 2)
+Ref: competence.technicien_id > technicien.id [delete: cascade]
+Ref: competence.service_id > service_catalogue.id [delete: cascade]
+
+// Classe d'association (règle 3)
+Ref: validation.demande_id > ticket.id [delete: cascade]
+Ref: validation.validateur_id > utilisateur.id [delete: restrict]
+
+// Compositions : clé NOT NULL + cascade (règle 4)
+Ref: piece_jointe.ticket_id > ticket.id [delete: cascade]
+Ref: historique_statut.ticket_id > ticket.id [delete: cascade]
