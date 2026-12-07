@@ -31,5 +31,3 @@ Sources : règles de gestion de `regles-de-gestion.md`, fiches UC01 et UC02, mod
 - Test 7 : refus attendu (quatrième pièce jointe).
 - Test 8 : insertion valide attendue.
 - Test 9 : pièce jointe valide attendue.
-
-**Important :** exécuter `schema.sql` avant `tests-contraintes.sql`. Les résultats doivent être vérifiés sur PostgreSQL ; ne pas déclarer un test réussi avant d'avoir observé le message correspondant.
