@@ -4,11 +4,11 @@ MEMBRES :
 Chef de projet : Othniel Koman
 	rôle : Tient le temps de chaque atelier, répartit le travail, présente la revue de fin de séance.
 		
-Analyste Métier : Timpaul
+Analyste Métier : Temple ikpekaogu
  rôle : Pilote la lecture du dossier client, tient la liste des règles de gestion, prépare les questions au DSI.
 	
 		
-Architecte : Ange Elisé 
+Architecte : Ange Elisé kouai
  rôle : Vérifie la notation UML, garantit la cohérence entre les diagrammes, tranche les débats de modélisation.
 
 Responsable du dépôt : Kouadio Priscille 
